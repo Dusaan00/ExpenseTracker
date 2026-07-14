@@ -24,7 +24,9 @@ export default function App() {
 
   return (
     <div className="App">
-      <h1>Expense Tracker</h1> <br />
+      <h1>Expense Tracker</h1>
+      <p className="creator-credit">created by Dusan K</p>
+      <br />
       <p>{curDate}</p>
       <Balance initialBudget={initialBudget} />
     </div>
