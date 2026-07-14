@@ -163,9 +163,71 @@ input[type="number"] {
   opacity: 1;
 }
 
+.delete-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 24px 0;
+  }
+
+  #root {
+    width: 100%;
+  }
+
+  .App {
+    width: min(100% - 24px, 420px);
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 28px;
+    overflow-wrap: anywhere;
+  }
+
+  input[type="text"],
+  input[type="number"] {
+    min-width: 0;
+  }
+
+  .inc-exp-container {
+    padding: 16px;
+  }
+
+  .money {
+    font-size: 18px;
+  }
+
+  .list li {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .delete-btn {
+    position: static;
+    transform: none;
+    margin-left: 10px;
+    opacity: 1;
+    flex: 0 0 auto;
+  }
+
+  .select-container {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .llabel {
+    margin-right: 0;
+  }
+}
+
 @media (max-width: 320px) {
   .container {
-    width: 300px;
+    width: 100%;
   }
 }
 

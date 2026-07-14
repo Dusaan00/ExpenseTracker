@@ -1,11 +1,26 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Overview from "./Overview";
 import History from "./History";
 import FormAddTransaction from "./FormAddTransaction";
 
+const STORAGE_KEY = "expense-tracker-transactions";
+
+function loadTransactions(initialBudget) {
+  try {
+    const savedTransactions = localStorage.getItem(STORAGE_KEY);
+    return savedTransactions ? JSON.parse(savedTransactions) : initialBudget;
+  } catch {
+    return initialBudget;
+  }
+}
+
 export default function Balance({ initialBudget }) {
-  const [balance, setBalance] = useState(initialBudget);
-  const [type, setType] = useState("Expense");
+  const [balance, setBalance] = useState(() => loadTransactions(initialBudget));
+  const [type, setType] = useState("Income");
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(balance));
+  }, [balance]);
 
   function getCurrentTime() {
     const date = new Date();
@@ -15,13 +30,13 @@ export default function Balance({ initialBudget }) {
   }
 
   function handleAddTransaction(trans) {
-    const time = getCurrentTime(); 
-    const transactionWithTime = { ...trans, time }; 
+    const time = getCurrentTime();
+    const transactionWithTime = { ...trans, time };
     setBalance((transactions) => [...transactions, transactionWithTime]);
   }
   const totalBalance = balance.reduce(
     (total, transaction) => total + transaction.amount,
-    0
+    0,
   );
 
   function getExpense(balance) {
@@ -37,7 +52,25 @@ export default function Balance({ initialBudget }) {
   }
 
   function handleDeleteItems(id) {
-    setBalance((items) => items.filter((item) => item.id !== id));
+    setBalance((items) => {
+      const transactionToDelete = items.find((item) => item.id === id);
+
+      if (!transactionToDelete) return items;
+
+      const currentTotal = items.reduce(
+        (total, transaction) => total + transaction.amount,
+        0
+      );
+      const totalAfterDelete = currentTotal - transactionToDelete.amount;
+
+      if (totalAfterDelete < 0) return items;
+
+      return items.filter((item) => item.id !== id);
+    });
+  }
+
+  function canDeleteTransaction(transaction) {
+    return totalBalance - transaction.amount >= 0;
   }
 
   return (
@@ -50,9 +83,8 @@ export default function Balance({ initialBudget }) {
       />
       <History
         balance={balance}
+        onCanDeleteTransaction={canDeleteTransaction}
         onDeleteItems={handleDeleteItems}
-        totalBalance={totalBalance}
-        onAddTransaction={handleAddTransaction}
       />
       <FormAddTransaction
         onAddTransaction={handleAddTransaction}
