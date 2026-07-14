@@ -26,7 +26,7 @@ Aplikace kontroluje, aby zůstatek nikdy nebyl menší než 0, ukládá proveden
 
 ## Spuštění projektu
 
-### Požadavky
+### Požadavky na spuštění programu
 
 - Node.js
 - npm
