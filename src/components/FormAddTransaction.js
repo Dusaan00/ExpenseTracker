@@ -10,44 +10,72 @@ export default function FormAddTransaction({
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [expenseValid, setExpenseValid] = useState(true);
+  const [validationMessage, setValidationMessage] = useState("");
+
+  const isWithdrawal = type === "Expense";
+  const transactionTypeLabel = isWithdrawal ? "withdrawal" : "deposit";
 
   function ttogle() {
     setShowForm((showForm) => !showForm);
     setExpenseValid(true);
+    setValidationMessage("");
     setDescription("");
     setAmount("");
-    setType("Expense");
+    setType("Income");
+  }
+
+  function handleTypeChange(e) {
+    setType(e.target.value);
+    setExpenseValid(true);
+    setValidationMessage("");
   }
 
   function handleSubmit(e) {
     e.preventDefault();
 
-    if (!description || !amount) return;
+    const trimmedDescription = description.trim();
+    const amountValue = Number(amount);
+    const descriptionHasOnlySpaces = description.length > 0 && !trimmedDescription;
+
+    setExpenseValid(true);
+    setValidationMessage("");
+
+    if (isWithdrawal && !description) {
+      setValidationMessage("Withdrawal description is missing!");
+      return;
+    }
+
+    if (descriptionHasOnlySpaces) {
+      setValidationMessage("Description is incorrectly formatted.");
+      return;
+    }
 
     const id = crypto.randomUUID();
-    const transAmount = type === "Expense" ? -Number(amount) : +Number(amount);
+    const transAmount = type === "Expense" ? -amountValue : amountValue;
 
-    if (description.length > 12) return;
-    if (amount > 100000) return;
+    if (trimmedDescription.length > 12) return;
+
+    if (!amount || Number.isNaN(amountValue) || amountValue <= 0 || amountValue > 100000) {
+      setValidationMessage(`The ${transactionTypeLabel} amount is incorrect.`);
+      return;
+    }
 
     if (totalBalance + transAmount < 0) {
       setExpenseValid(false);
-      setDescription("");
-      setAmount("");
-      setShowForm(false);
       return;
     }
 
     const newTransaction = {
       id,
-      description,
+      description: trimmedDescription,
       amount: transAmount,
     };
 
     onAddTransaction(newTransaction);
-    setType("Expense");
+    setType("Income");
     setDescription("");
     setAmount("");
+    setValidationMessage("");
     setShowForm(false);
   }
 
@@ -64,19 +92,22 @@ export default function FormAddTransaction({
               <select
                 className="select"
                 value={type}
-                onChange={(e) => setType(e.target.value)}
+                onChange={handleTypeChange}
               >
-                <option value="Expense">Expense</option>
                 <option value="Income">Income</option>
+                <option value="Expense">Expense</option>
               </select>
             </div>
           </div>
           <div className="form-control">
             <label>Amount</label>
             <input
-              type="text"
-              value={isNaN(amount) ? 0 : amount}
-              onChange={(e) => setAmount(Number(e.target.value))}
+              type="number"
+              min="0.01"
+              max="100000"
+              step="0.01"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
             />
           </div>
           <div>
@@ -95,8 +126,12 @@ export default function FormAddTransaction({
           The expense has been denied due to insufficient funds.
         </p>
       )}
-      {description.length > 12 && (
+      {validationMessage && <p className="warning">{validationMessage}</p>}
+      {description.trim().length > 12 && (
         <p className="warning">Use max 12 letters for description!</p>
+      )}
+      {Number(amount) < 0 && (
+        <p className="warning">Amount must be a positive number!</p>
       )}
       {type === "Income" && amount > 100000 && (
         <p className="warning">Maximum Deposit of 100000€ allowed!</p>
